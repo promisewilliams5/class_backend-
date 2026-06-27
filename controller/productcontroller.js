@@ -1,0 +1,56 @@
+const Product = require ("../models/productmodel.js");
+const User = require ("../models/user.Model.js");
+
+    exports.createProduct = async (req, res) => {
+        try{
+            let{ title, description, price, rating, image, quantity, createdBy} =
+            req.body;
+            const existingProduct = await Product.findOne({
+                title});
+                if (existingProduct) {
+                    return res.status(400).json({
+                        success: false,
+                        message:"Title already Exist",
+                    });
+
+                }
+    const commodity = await Product.create({
+        title,
+        description,
+        price,
+        rating,
+        image,
+        quantity,
+        createdBy,
+    });
+    res.status(200).json({
+        success:true,
+        message: "Products Created Successfully",
+        commodity,
+    });
+        } catch (error) {
+            res.status(500).json({
+            success: false,
+            message: error.message,
+            });
+        }
+    };
+
+
+exports.getAllProduct = async (req, res) =>{
+    try{
+        const product = await Product.find().populate("createdBy", "userName email country gender")
+        .sort({ createdAt: -1});
+        res.status (201).json({
+            success: true,
+            message: "Products retrived Successful",
+            count:product.length,
+            product,
+        });
+       } catch (error) {
+        res.status(500).json({
+            success:false,
+            message: error.message,
+        });
+       }
+};
